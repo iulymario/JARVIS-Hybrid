@@ -1,0 +1,4 @@
+{
+  "jarvis": "JARVIS este un asistent AI local pentru Windows: PySide6, Ollama și SQLite. Security Gate cere aprobări pentru acțiuni Windows; Emergency Stop anulează operațiuni gestionate. Agenții Coder și Tester și integrarea Codex nu sunt implementate. Conversația AI nu execută comenzi și nu are acces autonom la fișiere.",
+  "academic_hub": "Academic Hub este un proiect SaaS educațional pentru studenți. Obiective: import și organizare de cursuri, resurse și documente; rezumare AI; întrebări pe documente; quizuri și instrumente de învățare; dashboard și planificare academică; extensie browser pentru platforme universitare. Dezvoltare inițială pentru România, extindere internațională planificată. Acestea sunt obiective, nu funcționalități confirmate ca implementate."
+}

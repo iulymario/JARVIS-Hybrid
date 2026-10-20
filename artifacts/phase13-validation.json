@@ -1,0 +1,99 @@
+{
+  "modes": {
+    "FAST": {
+      "passed": true,
+      "model": "qwen2.5:7b-instruct",
+      "elapsed_seconds": 6.19,
+      "first_fragment_seconds": 6.01,
+      "fragment_events": 4,
+      "statuses": [
+        "Loading",
+        "Responding"
+      ],
+      "heartbeat_ticks": 311,
+      "response": "Bună!",
+      "thinking_chars": 0,
+      "ui_message": "Operațiune locală finalizată."
+    },
+    "DEEP": {
+      "passed": true,
+      "model": "qwen3:4b",
+      "elapsed_seconds": 20.29,
+      "first_fragment_seconds": 3.79,
+      "fragment_events": 1093,
+      "statuses": [
+        "Loading",
+        "Thinking",
+        "Responding"
+      ],
+      "heartbeat_ticks": 1015,
+      "response": "17 × 6 = 102.",
+      "thinking_chars": 3611,
+      "ui_message": "Operațiune locală finalizată."
+    }
+  },
+  "temp_data": "C:\\Users\\Naum Roxana\\Desktop\\JARVIS_Faza1\\.test-runs\\ai-integration-zttbfc73",
+  "screenshots": [
+    {
+      "file": "phase13-fast-1920x1080.png",
+      "logical_size": [
+        1920,
+        1080
+      ],
+      "image_pixels": [
+        2400,
+        1350
+      ],
+      "device_pixel_ratio": 1.25
+    },
+    {
+      "file": "phase13-fast-1280x800.png",
+      "logical_size": [
+        1280,
+        800
+      ],
+      "image_pixels": [
+        1600,
+        1000
+      ],
+      "device_pixel_ratio": 1.25
+    },
+    {
+      "file": "phase13-deep-1920x1080.png",
+      "logical_size": [
+        1920,
+        1080
+      ],
+      "image_pixels": [
+        2400,
+        1350
+      ],
+      "device_pixel_ratio": 1.25
+    },
+    {
+      "file": "phase13-deep-1280x800.png",
+      "logical_size": [
+        1280,
+        800
+      ],
+      "image_pixels": [
+        1600,
+        1000
+      ],
+      "device_pixel_ratio": 1.25
+    }
+  ],
+  "stop_during_real_stream": "PASS",
+  "reset": "PASS",
+  "loaded_models_after_switch": [
+    "qwen2.5:7b-instruct"
+  ],
+  "system_sample": {
+    "cpu": 41.1,
+    "ram": 56.2,
+    "used_gb": 12.740921020507812,
+    "total_gb": 22.68195343017578
+  },
+  "maximum_heartbeat_gap_seconds": 0.139,
+  "passed": true
+}

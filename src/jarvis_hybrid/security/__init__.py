@@ -1,0 +1,1 @@
+"""Explicit action authorization."""

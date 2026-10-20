@@ -1,0 +1,24 @@
+{
+  "screenshots": [
+    "hud-1920x1080.png",
+    "hud-1280x800.png",
+    "hud-1000x760.png",
+    "hud-800x600.png"
+  ],
+  "network_chat_tested": true,
+  "ollama_response": "Salut!",
+  "ollama_seconds": 24.26,
+  "heartbeats_during_chat": 1213,
+  "hud_process_cpu_percent_one_core_scale": 20.3,
+  "hud_process_rss_mb": 94.1,
+  "system_sample": {
+    "cpu": 16.7,
+    "ram": 62.7,
+    "used_gb": 14.218063354492188,
+    "total_gb": 22.68195343017578
+  },
+  "emergency_stop_idle": "PASS",
+  "explicit_reset": "PASS",
+  "emergency_stop_real_chat_late_result": "PASS",
+  "maximum_heartbeat_gap_seconds": 0.163
+}

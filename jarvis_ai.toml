@@ -1,0 +1,15 @@
+[ai]
+fast_model = "qwen2.5:7b-instruct"
+deep_model = "qwen3:4b"
+endpoint = "http://127.0.0.1:11434"
+keep_alive = "2m"
+num_ctx = 2048
+num_predict = 384
+deep_num_predict = 2048
+temperature = 0.4
+connect_timeout = 5
+read_timeout = 60
+total_timeout = 180
+history_messages = 12
+history_chars = 4000
+max_prompt_chars = 3000
