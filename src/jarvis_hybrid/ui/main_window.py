@@ -1,38 +1,15 @@
 from pathlib import Path
 import time
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QTextCursor
-from PySide6.QtWidgets import (
-    QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-    QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
-    QScrollArea, QSizePolicy, QTextEdit, QVBoxLayout, QWidget,
-)
+from PySide6.QtCore import QDateTime, Qt, QTimer
+from PySide6.QtGui import QColor, QTextCharFormat, QTextCursor
+from PySide6.QtWidgets import QFileDialog, QMainWindow, QMessageBox
 from jarvis_hybrid.security.gate import SecurityGate
 from jarvis_hybrid.core.engine import Mode
 from jarvis_hybrid.services.system_monitor import SystemMonitor
-from jarvis_hybrid.ui.globe import AICore
+from jarvis_hybrid.ui.command_center import build_command_center, reflow_dashboard
+from jarvis_hybrid.ui.navigation import SECTIONS
 from jarvis_hybrid.ui.operations import Operations, State
-
-
-def label(text, name=None):
-    widget = QLabel(text)
-    if name:
-        widget.setObjectName(name)
-    widget.setWordWrap(True)
-    widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
-    widget.setMinimumHeight(18)
-    return widget
-
-
-def panel(title):
-    frame = QFrame()
-    frame.setObjectName("panel")
-    layout = QVBoxLayout(frame)
-    layout.setContentsMargins(18, 15, 18, 15)
-    layout.setSpacing(10)
-    layout.addWidget(label(title, "panelTitle"))
-    return frame, layout
 
 
 class MainWindow(QMainWindow):
@@ -49,171 +26,11 @@ class MainWindow(QMainWindow):
         self.stream_channel = None
         self.response_started = None
         self.compact = None
-        self.setWindowTitle("JARVIS • Command Center — Faza 1.3")
-        self.resize(1440, 940)
+        self.setWindowTitle("JARVIS • Command Center — Faza 1.4")
+        self.resize(1600, 900)
         self.setMinimumSize(760, 600)
-        self.setStyleSheet(Path(__file__).with_name("theme.qss").read_text(encoding="utf-8"))
-        body = QWidget()
-        shell = QHBoxLayout(body)
-        shell.setContentsMargins(0, 0, 0, 0)
-        shell.setSpacing(0)
-        self.setCentralWidget(body)
-        sidebar = QFrame()
-        sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(176)
-        side = QVBoxLayout(sidebar)
-        side.setContentsMargins(14, 18, 14, 14)
-        side.setSpacing(10)
-        side.addWidget(label("JARVIS", "brand"))
-        side.addWidget(label("HYBRID / LOCAL CORE", "muted"))
-        navigation = QWidget()
-        nav = QVBoxLayout(navigation)
-        nav.setContentsMargins(0, 12, 0, 8)
-        nav.setSpacing(8)
-        nav.addWidget(label("QUICK COMMANDS", "panelTitle"))
-        navigation_scroll = QScrollArea()
-        navigation_scroll.setWidgetResizable(True)
-        navigation_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        navigation_scroll.setWidget(navigation)
-        side.addWidget(navigation_scroll, 1)
-        self.quick_buttons = []
-        for title, command in [("Command guide", "/help"), ("Choose project", "/project"),
-                               ("Scan project", "/scan"), ("Local briefing", "/brief"),
-                               ("Show tasks", "/tasks"), ("Open project", "/open project"),
-                               ("Open VS Code", "/open vscode")]:
-            button = QPushButton(title)
-            button.setToolTip(command)
-            button.clicked.connect(lambda checked=False, cmd=command: self.submit(cmd))
-            nav.addWidget(button)
-            self.quick_buttons.append(button)
-        self.add_task_button = QPushButton("+ New task")
-        self.add_task_button.clicked.connect(self.prepare_task)
-        self.quick_buttons.append(self.add_task_button)
-        nav.addWidget(self.add_task_button)
-        nav.addStretch()
-        nav.addWidget(label("PERMISSION GATE", "panelTitle"))
-        nav.addWidget(label("Deny by default\nWindows actions require approval.", "muted"))
-        self.stop_button = QPushButton("EMERGENCY STOP")
-        self.stop_button.setObjectName("stop")
-        self.stop_button.clicked.connect(self.emergency_stop)
-        side.addWidget(self.stop_button)
-        self.reset_button = QPushButton("Reset operations")
-        self.reset_button.clicked.connect(self.reset_operations)
-        side.addWidget(self.reset_button)
-        side.addWidget(label("Stop applies to managed work. Already opened apps remain open.", "muted"))
-        shell.addWidget(sidebar)
-
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.canvas = QWidget()
-        self.canvas.setObjectName("canvas")
-        content = QVBoxLayout(self.canvas)
-        content.setContentsMargins(22, 20, 22, 20)
-        content.setSpacing(14)
-        header = QHBoxLayout()
-        title = QVBoxLayout()
-        title.addWidget(label("COMMAND CENTER", "heading"))
-        title.addWidget(label("LOCAL INTELLIGENCE  /  HUMAN AUTHORITY", "muted"))
-        header.addLayout(title, 1)
-        self.status = label("IDLE", "gold")
-        header.addWidget(self.status)
-        content.addLayout(header)
-        self.status_detail = label("Pregătit pentru operațiuni locale.", "muted")
-        content.addWidget(self.status_detail)
-        self.grid = QGridLayout()
-        self.grid.setSpacing(14)
-        content.addLayout(self.grid)
-
-        self.agent_panel, agents = panel("AGENTS")
-        agents.addWidget(label("01  Coder Agent"))
-        agents.addWidget(label("INACTIVE / NOT IMPLEMENTED", "gold"))
-        agents.addWidget(label("Coding și debugging vor fi disponibile într-o fază ulterioară.", "muted"))
-        agents.addSpacing(8)
-        agents.addWidget(label("02  Tester Agent"))
-        agents.addWidget(label("INACTIVE / NOT IMPLEMENTED", "gold"))
-        agents.addWidget(label("Nicio execuție de teste autonomă.", "muted"))
-        agents.addStretch()
-
-        self.core_panel, core = panel("AI CORE / OLLAMA")
-        self.globe = AICore()
-        core.addWidget(self.globe, 1)
-        model = getattr(getattr(controller, "settings", None), "model", "local")
-        self.model_label = label(f"{model}  •  verificare necesară", "muted")
-        self.model_label.setWordWrap(True)
-        self.model_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        core.addWidget(self.model_label)
-        model_controls = QHBoxLayout()
-        self.mode_selector = QComboBox()
-        self.mode_selector.addItems(["FAST", "DEEP"])
-        self.mode_selector.setCurrentText(getattr(controller, "mode", Mode.FAST).value)
-        self.mode_selector.setAccessibleName("Mod AI FAST sau DEEP")
-        self.mode_selector.setToolTip("FAST: conversație directă. DEEP: analiză cu raționament permis.")
-        self.generation_status = label("Verificare necesară", "gold")
-        model_controls.addWidget(self.mode_selector)
-        model_controls.addWidget(self.generation_status, 1)
-        core.addLayout(model_controls)
-
-        self.system_panel, system = panel("SYSTEM MONITOR")
-        self.cpu_label = label("CPU  —")
-        self.cpu_bar = QProgressBar()
-        self.cpu_bar.setTextVisible(False)
-        self.ram_label = label("RAM  —")
-        self.ram_bar = QProgressBar()
-        self.ram_bar.setTextVisible(False)
-        self.memory_label = label("Se măsoară…", "muted")
-        self.monitor_detail = label("psutil / actual system measurements", "muted")
-        for widget in (self.cpu_label, self.cpu_bar, self.ram_label, self.ram_bar,
-                       self.memory_label, self.monitor_detail):
-            system.addWidget(widget)
-        system.addStretch()
-        system.addWidget(label("CLOUD BRIDGE", "panelTitle"))
-        system.addWidget(label("NOT IMPLEMENTED", "gold"))
-        system.addWidget(label("Nu se trimit date către Codex.", "muted"))
-
-        self.project_panel, project = panel("ACADEMIC HUB")
-        self.project_label = label("Se citește configurația locală…")
-        self.project_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.project_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        project.addWidget(self.project_label)
-        project.addWidget(label("Inventar read-only. Fără modificări ale proiectului.", "muted"))
-        project.addStretch()
-
-        self.tasks_panel, tasks = panel("MISSIONS / TASKS")
-        self.tasks_text = QPlainTextEdit()
-        self.tasks_text.setReadOnly(True)
-        self.tasks_text.setFixedHeight(86)
-        self.tasks_text.setPlaceholderText("Se citesc taskurile locale…")
-        tasks.addWidget(self.tasks_text)
-
-        self.chat_panel, chat_layout = panel("COMMAND LINK / CONVERSATION")
-        self.chat = QTextEdit()
-        self.chat.setReadOnly(True)
-        self.chat.setMinimumHeight(80)
-        chat_layout.addWidget(self.chat, 1)
-        toolbar = QHBoxLayout()
-        self.entry = QLineEdit()
-        self.entry.setPlaceholderText("Mesaj pentru JARVIS sau /help pentru comenzi…")
-        self.entry.setAccessibleName("Prompt")
-        self.button = QPushButton("Send  →")
-        self.button.setObjectName("primary")
-        toolbar.addWidget(self.entry, 1)
-        toolbar.addWidget(self.button)
-        chat_layout.addLayout(toolbar)
-        self.chat_panel.setMinimumHeight(210)
-        self.chat_panel.setMaximumHeight(270)
-        self.scroll.setWidget(self.canvas)
-        workspace = QWidget()
-        workspace_layout = QVBoxLayout(workspace)
-        workspace_layout.setContentsMargins(0, 0, 0, 0)
-        workspace_layout.setSpacing(0)
-        workspace_layout.addWidget(self.scroll, 1)
-        chat_container = QWidget()
-        chat_container_layout = QVBoxLayout(chat_container)
-        chat_container_layout.setContentsMargins(22, 0, 22, 16)
-        chat_container_layout.addWidget(self.chat_panel)
-        workspace_layout.addWidget(chat_container)
-        shell.addWidget(workspace, 1)
+        self.setStyleSheet(Path(__file__).with_name("theme.qss").read_text(encoding="utf-8-sig"))
+        build_command_center(self)
         self.entry.returnPressed.connect(self.send)
         self.button.clicked.connect(self.send)
         self.operations.state_changed.connect(self.on_state)
@@ -228,6 +45,11 @@ class MainWindow(QMainWindow):
         self.monitor_timer.setInterval(1500)
         self.monitor_timer.timeout.connect(self.update_monitor)
         self.monitor_timer.start()
+        self.clock_timer = QTimer(self)
+        self.clock_timer.setInterval(1000)
+        self.clock_timer.timeout.connect(self.update_clock)
+        self.clock_timer.start()
+        self.update_clock()
         self.update_monitor()
         self.reflow()
         self.update_controls()
@@ -235,36 +57,26 @@ class MainWindow(QMainWindow):
         if hasattr(controller, "snapshot"):
             QTimer.singleShot(0, self.load_snapshot)
 
+    def select_nav(self, selected_name):
+        index = SECTIONS.index(selected_name)
+        self.nav_buttons[index].setChecked(True)
+        self.selected_section = selected_name
+        self.section_stack.setCurrentIndex(index)
+        self.reflow()
+        if selected_name == "Chat":
+            self.entry.setFocus()
+
+    def update_clock(self):
+        now = QDateTime.currentDateTime()
+        self.date_label.setText(now.toString("dd MMM yyyy"))
+        self.clock_label.setText(now.toString("HH:mm:ss"))
+
     @property
     def worker(self):
         return self.operations.worker
 
     def reflow(self):
-        compact = self.width() < 1160
-        if compact == self.compact:
-            return
-        self.compact = compact
-        for widget in (self.agent_panel, self.core_panel, self.system_panel,
-                       self.project_panel, self.tasks_panel):
-            self.grid.removeWidget(widget)
-        for column in range(3):
-            self.grid.setColumnStretch(column, 0)
-        if compact:
-            self.grid.addWidget(self.core_panel, 0, 0, 1, 2)
-            self.grid.addWidget(self.agent_panel, 1, 0)
-            self.grid.addWidget(self.system_panel, 1, 1)
-            self.grid.addWidget(self.project_panel, 2, 0)
-            self.grid.addWidget(self.tasks_panel, 2, 1)
-            self.grid.setColumnStretch(0, 1)
-            self.grid.setColumnStretch(1, 1)
-        else:
-            self.grid.addWidget(self.agent_panel, 0, 0)
-            self.grid.addWidget(self.core_panel, 0, 1)
-            self.grid.addWidget(self.system_panel, 0, 2)
-            self.grid.addWidget(self.project_panel, 1, 0)
-            self.grid.addWidget(self.tasks_panel, 1, 1, 1, 2)
-            for column, stretch in enumerate((3, 5, 3)):
-                self.grid.setColumnStretch(column, stretch)
+        reflow_dashboard(self)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -273,7 +85,15 @@ class MainWindow(QMainWindow):
 
     def say(self, author, text):
         self.chat.moveCursor(QTextCursor.MoveOperation.End)
-        self.chat.insertPlainText(f"{author}: {text}\n\n")
+        style = QTextCharFormat()
+        style.setForeground(QColor("#FFC83D" if author == "Tu" else "#00D9FF"))
+        style.setFontWeight(600)
+        self.chat.setCurrentCharFormat(style)
+        self.chat.insertPlainText(f"{author}: ")
+        style.setForeground(QColor("#D5E4EC"))
+        style.setFontWeight(400)
+        self.chat.setCurrentCharFormat(style)
+        self.chat.insertPlainText(f"{text}\n\n")
         self.chat.ensureCursorVisible()
 
     def load_snapshot(self):
@@ -371,6 +191,7 @@ class MainWindow(QMainWindow):
         if snapshot:
             self.project_label.setText(snapshot["project"])
             self.tasks_text.setPlainText(snapshot["tasks"])
+            self.history_count_label.setText(f'{len(snapshot["history"])} mesaje în ultima citire')
             if not self.history_loaded:
                 self.history_loaded = True
                 if snapshot["history"]:
@@ -423,6 +244,11 @@ class MainWindow(QMainWindow):
     def on_state(self, state):
         self.status.setText(state.value)
         self.globe.set_state(state)
+        for name, item in self.state_labels.items():
+            item.setProperty("active", name == state.value)
+            item.style().unpolish(item)
+            item.style().polish(item)
+            item.update()
 
     def update_controls(self):
         available = not self.operations.stopped and self.worker is None
@@ -492,5 +318,6 @@ class MainWindow(QMainWindow):
         if self.approval_box:
             self.approval_box.reject()
         self.monitor_timer.stop()
+        self.clock_timer.stop()
         self.globe.timer.stop()
         event.accept()
