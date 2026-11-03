@@ -2,9 +2,11 @@
 
 import json
 import os
+import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from jarvis_hybrid.core.engine import EngineConfig
+from jarvis_hybrid.security.paths import is_link_like, reject_link_chain
 
 CYAN = "#00D9FF"
 GOLD = "#FFC83D"
@@ -48,6 +50,9 @@ class Settings:
 
 def load_project(config: Path):
     try:
+        config = Path(config)
+        if not config.exists() or is_link_like(config):
+            return None
         data = json.loads(config.read_text(encoding="utf-8"))
         value = data.get("project") if isinstance(data, dict) else None
         if not isinstance(value, str) or not value.strip():
@@ -55,6 +60,7 @@ def load_project(config: Path):
         path = Path(value).expanduser()
         if not path.is_absolute():
             return None
+        reject_link_chain(path)
         path = path.resolve(strict=True)
         return path if path.is_dir() else None
     except (OSError, ValueError, TypeError, RuntimeError):
@@ -62,15 +68,39 @@ def load_project(config: Path):
 
 
 def save_project(config: Path, project: Path):
+    config = Path(config)
+    project = Path(project)
+    reject_link_chain(project, "Proiectul nu poate conține linkuri simbolice sau reparse points.")
     project = project.resolve(strict=True)
     if not project.is_dir():
         raise ValueError("Proiectul trebuie să fie un director.")
+    reject_link_chain(config.parent, "Directorul de configurare nu poate conține reparse points.")
+    if config.exists() and is_link_like(config):
+        raise PermissionError("Fișierul de configurare nu poate fi link sau reparse point.")
     # Preserve unknown configuration fields; never overwrite malformed existing data.
     data = json.loads(config.read_text(encoding="utf-8")) if config.exists() else {}
     if not isinstance(data, dict):
         raise ValueError("Configurația existentă nu este un obiect JSON.")
     data["project"] = str(project)
-    temporary = config.with_suffix(".json.tmp")
-    with temporary.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(data, ensure_ascii=False, indent=2))
-    temporary.replace(config)
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=config.parent,
+            prefix=config.stem + ".",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary_path = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary_path.replace(config)
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            try:
+                temporary_path.unlink()
+            except OSError:
+                pass

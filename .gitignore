@@ -26,6 +26,9 @@ jarvis_settings.json
 .coverage
 htmlcov/
 .test-runs/
+.pytest_temp_faza14/
+.pytest_temp_faza1410/
+.pytest_temp_developer/
 .smoke-data/
 test_temp/
 jarvis_context.json

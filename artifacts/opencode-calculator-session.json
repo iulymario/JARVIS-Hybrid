@@ -1,0 +1,28 @@
+{
+  "id": "ses_e816ab1e5ffeBStyLs3aJPTIG4",
+  "slug": "swift-star",
+  "projectID": "global",
+  "directory": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test",
+  "path": "Users/Naum Roxana/Desktop/OpenCode_Test",
+  "cost": 0,
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "title": "Calculator coding demo 2026-10-27",
+  "agent": "build",
+  "model": {
+    "id": "jarvis-coder-test",
+    "providerID": "ollama"
+  },
+  "version": "1.19.4",
+  "time": {
+    "created": 1793125076506,
+    "updated": 1793125076506
+  }
+}

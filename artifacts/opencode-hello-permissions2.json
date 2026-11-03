@@ -1,0 +1,21 @@
+[
+  {
+    "id": "per_17e94e1c6001jPTbB5xYoxC8LI",
+    "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+    "permission": "edit",
+    "patterns": [
+      "Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt"
+    ],
+    "metadata": {
+      "filepath": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt",
+      "diff": "Index: C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt\n===================================================================\n--- C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt\n+++ C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt\n@@ -0,0 +1,1 @@\n+OPENCode TEST OK\n\\ No newline at end of file\n"
+    },
+    "always": [
+      "*"
+    ],
+    "tool": {
+      "messageID": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+      "callID": "call_i9msschc"
+    }
+  }
+]

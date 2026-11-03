@@ -1,0 +1,28 @@
+{
+  "id": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+  "slug": "playful-star",
+  "projectID": "global",
+  "directory": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test",
+  "path": "Users/Naum Roxana/Desktop/OpenCode_Test",
+  "cost": 0,
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "title": "Audit hello exact corrected edit paths",
+  "agent": "build",
+  "model": {
+    "id": "jarvis-coder-test",
+    "providerID": "ollama"
+  },
+  "version": "1.19.4",
+  "time": {
+    "created": 1793125043273,
+    "updated": 1793125043273
+  }
+}

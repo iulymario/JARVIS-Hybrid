@@ -1,0 +1,45 @@
+{
+  "payload": {
+    "model": "qwen3:4b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Răspunde concis în română."
+      },
+      {
+        "role": "user",
+        "content": "Salut! Ce mai faci?"
+      },
+      {
+        "role": "assistant",
+        "content": "<think>\n\n</think>\n\n"
+      }
+    ],
+    "think": false,
+    "stream": false,
+    "options": {
+      "num_ctx": 2048,
+      "num_predict": 384,
+      "temperature": 0.4,
+      "seed": 42
+    }
+  },
+  "response": {
+    "model": "qwen3:4b",
+    "created_at": "2026-10-21T16:34:59.9962561Z",
+    "message": {
+      "role": "assistant",
+      "content": "Okay, the user said \"Salut! Ce mai faci?\" which translates to \"Hello! What's up?\" in English. I need to respond concisely in Romanian.\n\nFirst, I should greet them back. In Romanian, \"Salut!\" is the same as \"Hello\". Then, the next part is \"Ce mai faci?\" which is a common casual question for \"What's up?\" or \"How are you?\".\n\nIn Romanian, a typical response to \"Ce mai faci?\" might be \"Bună! Ce faci tu?\" but since the user is asking me, I should respond in a friendly way. Wait, the user is asking me, so I need to say something like \"Bună! Tot bine, și tu cum te descurcă?\" but maybe that's too long.\n\nWait, the user wants a concise response. Let me think. In Romanian, common phrases:\n\n- \"Salut! Ce mai faci?\" (User)\n- My response: \"Bună! Toate bine, și tu cum te descurci?\" but that's a bit long.\n\nAlternatively, \"Salut! Tot bine, și tu?\" but maybe the user expects a more natural response.\n\nWait, in Romanian, when someone asks \"Ce mai faci?\" (What's up?), a typical reply is \"Bună! Ce faci tu?\" but since the user is asking me, I should respond as if I'm the one being asked.\n\nWait, the user is saying \"Salut! Ce mai faci?\" which is \"Hello! What's up?\" So they're greeting me and asking how I'm doing.\n\nSo I should respond with something like \"Bună! Tot bine, și tu cum te descurci?\" but maybe the user wants a short answer.\n\nAlternatively, \"Salut! Tot"
+    },
+    "done": true,
+    "done_reason": "length",
+    "total_duration": 6153703300,
+    "load_duration": 10054600,
+    "prompt_eval_count": 36,
+    "prompt_eval_cached_count": 13,
+    "prompt_eval_duration": 255120000,
+    "eval_count": 384,
+    "eval_duration": 5832491000
+  },
+  "seconds": 6.151487200055271
+}

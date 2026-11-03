@@ -459,8 +459,12 @@ def test_ui_thinking_and_content_preserved(app, core):
     until(app, lambda: window.history_loaded and window.worker is None)
     window.submit("reason")
     until(app, lambda: window.worker is None)
-    assert "Raționament explicit." in window.chat.toPlainText()
-    assert "<think>literal</think> final" in window.chat.toPlainText()
+    assert "Raționament explicit." not in window.chat.toPlainText()
+    assert "literal" not in window.chat.toPlainText()
+    assert "final" in window.chat.toPlainText()
+    assert "Raționament explicit." in window.thinking_view.toPlainText()
+    assert "literal" in window.thinking_view.toPlainText()
+    assert not window.diagnostics.isVisible()
     row = core.db.recent_history(metadata=True)[-1]
     assert row["thinking"] == "Raționament explicit."
     assert row["content"] == "<think>literal</think> final"

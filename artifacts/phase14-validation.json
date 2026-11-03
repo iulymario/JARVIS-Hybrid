@@ -1,0 +1,62 @@
+{
+  "screenshots": [
+    {
+      "file": "command-center-1600x900.png",
+      "logical_size": [
+        1600,
+        900
+      ],
+      "pixels": [
+        2000,
+        1125
+      ],
+      "dpr": 1.25
+    },
+    {
+      "file": "command-center-1366x768.png",
+      "logical_size": [
+        1366,
+        768
+      ],
+      "pixels": [
+        1708,
+        960
+      ],
+      "dpr": 1.25
+    },
+    {
+      "file": "command-center-760x600.png",
+      "logical_size": [
+        760,
+        600
+      ],
+      "pixels": [
+        950,
+        750
+      ],
+      "dpr": 1.25
+    }
+  ],
+  "modes": {
+    "FAST": {
+      "passed": true,
+      "model": "qwen2.5:7b-instruct",
+      "seconds": 12.14,
+      "stream_fragments": 4,
+      "response": "Bună!"
+    }
+  },
+  "temporary_data": "C:\\Users\\Naum Roxana\\Desktop\\JARVIS_Faza1\\.test-runs\\phase14-69hae7am",
+  "navigation_and_sizes": "PASS",
+  "idle_process_cpu_one_core_scale": 18.7,
+  "process_rss_mb": 115.6,
+  "system_sample": {
+    "cpu": 46.9,
+    "ram": 49.5,
+    "used_gb": 11.237289428710938,
+    "total_gb": 22.68195343017578
+  },
+  "passed": false,
+  "error": "Eroare: Limita de generare a fost atinsă; răspunsul este incomplet.",
+  "timers_stopped": true
+}

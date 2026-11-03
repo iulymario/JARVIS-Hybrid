@@ -11,6 +11,7 @@ from jarvis_hybrid.core.cancellation import CancellationToken, CancelledError
 class State(str, Enum):
     IDLE = "IDLE"
     THINKING = "THINKING"
+    RESPONDING = "RESPONDING"
     EXECUTING = "EXECUTING"
     ERROR = "ERROR"
     STOPPED = "STOPPED"
@@ -21,10 +22,14 @@ class Approval:
     action: object
     ready: threading.Event = field(default_factory=threading.Event)
     accepted: bool = False
+    operation_id: int | None = None
+    _answer_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def answer(self, accepted):
-        self.accepted = accepted is True
-        self.ready.set()
+        with self._answer_lock:
+            if not self.ready.is_set():
+                self.accepted = accepted is True
+                self.ready.set()
 
 
 class Operations(QObject):
@@ -65,7 +70,7 @@ class Operations(QObject):
 
         def confirm(action):
             token.check()
-            request = Approval(action)
+            request = Approval(action, operation_id=operation_id)
             mailbox.put(("approval", request))
             while not request.ready.wait(0.05):
                 token.check()
@@ -104,6 +109,13 @@ class Operations(QObject):
             elif self.stopped or (self.token and self.token.event.is_set()):
                 if kind == "approval":
                     value.answer(False)
+                elif kind == "progress":
+                    operation_id, payload = value
+                    if (operation_id == self.operation_id
+                            and isinstance(payload, dict)
+                            and isinstance(payload.get("opencode"), dict)
+                            and payload["opencode"].get("status") != "RUNNING"):
+                        self.progress.emit({"opencode": payload["opencode"]})
             elif kind == "approval":
                 self.approval.emit(value)
             elif kind == "progress":

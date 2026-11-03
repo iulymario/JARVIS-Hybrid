@@ -1,0 +1,45 @@
+{
+  "temporary_data": "C:\\Users\\Naum Roxana\\Desktop\\JARVIS_Faza1\\.test-runs\\language-live-f0j6wfd1",
+  "modes": {
+    "FAST": {
+      "passed": true,
+      "seconds": 13.606230500037782,
+      "last_row": {
+        "role": "assistant",
+        "content": "Bună! Sunt bucuros să discu cu tine.",
+        "model": "qwen2.5:7b-instruct",
+        "mode": "FAST",
+        "thinking": ""
+      },
+      "status": "Operațiune locală finalizată.",
+      "diagnostic_hidden": true,
+      "thinking_absent_from_chat": true
+    },
+    "DEEP": {
+      "passed": true,
+      "seconds": 12.874479499994777,
+      "last_row": {
+        "role": "assistant",
+        "content": "102",
+        "model": "qwen3:4b",
+        "mode": "DEEP",
+        "thinking": "Okay, the user asked to calculate 17 multiplied by 6 and respond very briefly in Romanian. Let me check the math first. 17 times 6 is 102. I need to write that in Romanian. The number 102 in Romanian is \"102\" as well, since numbers are the same. But the user wants it in a very short sentence. So maybe just \"102\" or \"102.\" Wait, the instruction says \"răspunde foarte scurt în română\" so the answer should be in Romanian but the number is the same. Let me confirm: in Romanian, numbers are written the same way as in English. So the answer is 102. But the user wants a very short response. So just \"102\" as the answer. Wait, but maybe they want a sentence like \"102.\" But the user said \"foarte scurt\", so probably just the number. Let me check previous examples. In the history, the user said \"Salut! Răspunde într-o propoziție.\" and the assistant responded with \"Bună! Sunt bucuros să discu cu tine.\" So the user wants a short response. For this calculation, the answer is 102. So the response should be \"102\" in Romanian, but numbers are the same. So the answer is 102. Let me make sure there's no mistake. 17*6: 10*6=60, 7*6=42, 60+42=102. Yes, correct. So the response is \"102\".\n"
+      },
+      "status": "Operațiune locală finalizată.",
+      "diagnostic_hidden": true,
+      "thinking_absent_from_chat": true
+    }
+  },
+  "emergency_stop": true,
+  "reset": true,
+  "sizes": true,
+  "monitor": {
+    "cpu": 51.9,
+    "ram": 54.8,
+    "used_gb": 12.427921295166016,
+    "total_gb": 22.68195343017578
+  },
+  "heartbeat_max_gap_s": 0.0801459999056533,
+  "heartbeat_ticks": 1743,
+  "passed": true
+}

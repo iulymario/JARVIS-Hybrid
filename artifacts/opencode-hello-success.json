@@ -1,0 +1,200 @@
+{
+  "exists": true,
+  "exact_bytes": true,
+  "bytes": 16,
+  "sha256": "f9ffcdeeb29d29f90208ebc8b31cb1c4f79d9b5db2c0fa907e4134d3fd412106",
+  "messages": [
+    {
+      "info": {
+        "id": "msg_17e94cc73001NA57HOqw2AbpQQ",
+        "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+        "role": "user",
+        "time": {
+          "created": 1793125043315
+        },
+        "summary": {
+          "diffs": []
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "ollama",
+          "modelID": "jarvis-coder-test"
+        }
+      },
+      "parts": [
+        {
+          "id": "prt_17e94cc74001GVZoD0TdqgohUG",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e94cc73001NA57HOqw2AbpQQ",
+          "type": "text",
+          "text": "Use write to create C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt containing exactly OPENCode TEST OK (16 ASCII characters, no newline). Preserve case. Write only this file, wait for approval, then stop. No shell or temp files."
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+        "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+        "role": "assistant",
+        "time": {
+          "created": 1793125043671,
+          "completed": 1793125059423
+        },
+        "parentID": "msg_17e94cc73001NA57HOqw2AbpQQ",
+        "modelID": "jarvis-coder-test",
+        "providerID": "ollama",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 3428,
+          "input": 486,
+          "output": 143,
+          "reasoning": 0,
+          "cache": {
+            "read": 2799,
+            "write": 0
+          }
+        },
+        "finish": "tool-calls"
+      },
+      "parts": [
+        {
+          "id": "prt_17e94d7ac001mIzRqoFR7Bikef",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+          "type": "step-start"
+        },
+        {
+          "id": "prt_17e94d7b0001lApPNGtrIEMhsc",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+          "type": "reasoning",
+          "text": "The user wants me to create a specific file with exact content. They want:\n- File path: C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt\n- Content: \"OPENCode TEST OK\" (exactly 16 ASCII characters, no newline)\n\nThey've given clear instructions - write the file, wait for approval, then stop. No shell commands or temp files.",
+          "time": {
+            "start": 1793125046192,
+            "end": 1793125048766
+          }
+        },
+        {
+          "id": "prt_17e94e1c0001uo3CdZMQADyyV3",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+          "type": "tool",
+          "callID": "call_i9msschc",
+          "tool": "write",
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "OPENCode TEST OK",
+              "filePath": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt"
+            },
+            "output": "Wrote file successfully.",
+            "title": "Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt",
+            "metadata": {
+              "diagnostics": {},
+              "filepath": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test\\hello.txt",
+              "exists": false,
+              "truncated": false
+            },
+            "time": {
+              "start": 1793125048772,
+              "end": 1793125059416
+            }
+          }
+        },
+        {
+          "id": "prt_17e950b5a001inq4AyT59cJj0D",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e94cdd7001PtE5X1ImhJDxjo",
+          "type": "step-finish",
+          "reason": "tool-calls",
+          "cost": 0,
+          "tokens": {
+            "total": 3428,
+            "input": 486,
+            "output": 143,
+            "reasoning": 0,
+            "cache": {
+              "read": 2799,
+              "write": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "info": {
+        "id": "msg_17e950b62001kaJannbhnC4654",
+        "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+        "role": "assistant",
+        "time": {
+          "created": 1793125059427,
+          "completed": 1793125061118
+        },
+        "parentID": "msg_17e94cc73001NA57HOqw2AbpQQ",
+        "modelID": "jarvis-coder-test",
+        "providerID": "ollama",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\Naum Roxana\\Desktop\\OpenCode_Test",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 3418,
+          "input": 82,
+          "output": 55,
+          "reasoning": 0,
+          "cache": {
+            "read": 3281,
+            "write": 0
+          }
+        },
+        "finish": "stop"
+      },
+      "parts": [
+        {
+          "id": "prt_17e950e1b001K1oiqKKQxDO1Hp",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e950b62001kaJannbhnC4654",
+          "type": "step-start"
+        },
+        {
+          "id": "prt_17e950e1e001QYdH6gP5q4z2Cy",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e950b62001kaJannbhnC4654",
+          "type": "reasoning",
+          "text": "Wait, I need to verify this is exactly 16 characters without a newline. Let me count: O-P-E-N-C-o-d-e- -T-E-S-T- -O-K = 16 characters. The content written should be correct. Done.",
+          "time": {
+            "start": 1793125060126,
+            "end": 1793125061112
+          }
+        },
+        {
+          "id": "prt_17e9511fa001C0rV1r89j0Kj9N",
+          "sessionID": "ses_e816b33b6ffeo5DfA9Z0MCnTXz",
+          "messageID": "msg_17e950b62001kaJannbhnC4654",
+          "type": "step-finish",
+          "reason": "stop",
+          "cost": 0,
+          "tokens": {
+            "total": 3418,
+            "input": 82,
+            "output": 55,
+            "reasoning": 0,
+            "cache": {
+              "read": 3281,
+              "write": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

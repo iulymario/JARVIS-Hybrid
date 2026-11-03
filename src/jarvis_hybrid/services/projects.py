@@ -2,30 +2,65 @@ import os
 import time
 from pathlib import Path
 
+from jarvis_hybrid.security.paths import is_link_like
 
-def scan_project(path, token=None):
+EXCLUDED = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".idea"}
+SECRET_SUFFIXES = (".key", ".pem", ".p12", ".pfx")
+MAX_FILES = 3000
+DEADLINE_SECONDS = 5
+
+
+def scan_project(path, token=None, max_files=MAX_FILES, deadline_seconds=DEADLINE_SECONDS):
+    """Count files by extension. Never follows links and never reads file contents.
+
+    Unreadable entries, broken links and reparse points are skipped and counted
+    separately instead of aborting the whole scan. The root itself must not be a
+    link-like path.
+    """
+    if is_link_like(Path(path)):
+        raise PermissionError("Rădăcina proiectului este un link/reparse point.")
     root = Path(path).resolve(strict=True)
-    excluded = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next", ".idea"}
     extensions = {}
-    files = 0
+    files = skipped = 0
     truncated = False
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + deadline_seconds
+
+    def check():
+        if token:
+            token.check()
 
     def safe(p):
-        if token:
-            token.check()
-        return not p.is_symlink() and not p.is_junction() and p.resolve().is_relative_to(root)
+        check()
+        try:
+            return not is_link_like(p) and p.resolve(strict=True).is_relative_to(root)
+        except (OSError, RuntimeError):
+            return False
 
-    for folder, dirs, names in os.walk(root, followlinks=False):
-        if token:
-            token.check()
-        dirs[:] = [d for d in dirs if d.lower() not in excluded and safe(Path(folder) / d)]
+    def walk_error(_error):
+        nonlocal skipped
+        skipped += 1
+
+    for folder, dirs, names in os.walk(root, followlinks=False, onerror=walk_error):
+        check()
+        kept = []
+        for d in dirs:
+            if d.lower() in EXCLUDED:
+                continue
+            if safe(Path(folder) / d):
+                kept.append(d)
+            else:
+                skipped += 1
+        dirs[:] = kept
         for name in names:
-            if time.monotonic() >= deadline or files >= 3000:
+            if time.monotonic() >= deadline or files >= max_files:
                 truncated = True
                 break
+            lowered = name.lower()
+            if lowered.startswith(".env") or lowered.endswith(SECRET_SUFFIXES):
+                continue
             f = Path(folder) / name
-            if not safe(f) or name.lower().startswith(".env") or name.lower().endswith((".key", ".pem", ".p12", ".pfx")):
+            if not safe(f):
+                skipped += 1
                 continue
             files += 1
             ext = f.suffix.lower() or "[fără extensie]"
@@ -34,4 +69,8 @@ def scan_project(path, token=None):
             truncated = True
             break
     top = ", ".join(f"{key}: {value}" for key, value in sorted(extensions.items(), key=lambda x: -x[1])[:12])
-    return f"Proiect: {root.name}\nFișiere numărate: {files}" + (" (limită atinsă)" if truncated else "") + f"\nTipuri: {top or 'niciunul'}"
+    report = (f"Proiect: {root.name}\nFișiere numărate: {files}" + (" (limită atinsă)" if truncated else "")
+              + f"\nTipuri: {top or 'niciunul'}")
+    if skipped:
+        report += f"\nIntrări omise (link, reparse point sau inaccesibile): {skipped}"
+    return report

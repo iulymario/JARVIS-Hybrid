@@ -1,7 +1,8 @@
 from pathlib import Path
 from uuid import uuid4
 from jarvis_hybrid.core.cancellation import CancellationToken
-from jarvis_hybrid.core.context import ContextProvider, bounded_messages
+from jarvis_hybrid.core.context import ContextProvider, conversation_messages
+from jarvis_hybrid.core.reasoning import ReasoningSeparator, final_text
 from jarvis_hybrid.core.engine import ChatRequest, Mode
 
 from jarvis_hybrid.config import load_project, save_project
@@ -10,7 +11,7 @@ from jarvis_hybrid.services.process_runner import open_app
 from jarvis_hybrid.services.projects import scan_project
 
 HELP = (
-    "/project | /scan | /open project | /open vscode | /open notepad | "
+    "/tests prepare | /tests approve ID (fără execuție) | /opencode status | /opencode probe | /project | /scan | /open project | /open vscode | /open notepad | "
     "/open calculator | /open paint | /open explorer | /task add DESCRIERE | "
     "/task done ID | /tasks | /brief. Textul obișnuit merge la AI local."
 )
@@ -23,7 +24,13 @@ class Controller:
         self.account, self.conversation = "local", "default"
         self.revision = 0
         self.active_token = None
+        self.opencode = None
         self.context = ContextProvider(settings.data_dir / "jarvis_context.json")
+        if hasattr(self.db, "connect"):
+            from jarvis_hybrid.storage.test_execution_store import TestExecutionStore
+            exec_store = TestExecutionStore(self.db)
+            exec_store.initialize()
+            exec_store.reconcile_interrupted_executions()
 
     @property
     def selected_model(self):
@@ -72,9 +79,83 @@ class Controller:
     def command(self, message, choose_project, confirm, token=None):
         token = token or CancellationToken()
         token.check()
+        message = message.strip()
         command = message.lower()
+        if command in {"/opencode status", "/opencode probe"}:
+            import os
+            import json
+            from jarvis_hybrid.bridges.opencode_safe import SafeOpenCode
+            if self.opencode is None:
+                self.opencode = SafeOpenCode(os.environ.get("OPENCODE_TEST_PASSWORD", ""),
+                    self.gate, self.settings.data_dir / "opencode-audit.jsonl")
+            try:
+                result = (self.opencode.probe(token, confirm) if command.endswith("probe")
+                          else self.opencode.status(token))
+                return json.dumps(result, ensure_ascii=False)
+            finally:
+                if self.opencode is not None:
+                    token.publish({"opencode": dict(self.opencode.state)})
         if command == "/help":
             return HELP
+        if (
+            command == '/tests prepare'
+            or command.startswith('/tests approve ')
+            or command == '/tests execute'
+            or command.startswith('/tests execute ')
+        ):
+            import json
+            from jarvis_hybrid.storage.test_approval_store import TestApprovalStore
+            from jarvis_hybrid.storage.test_execution_store import TestExecutionStore
+            from jarvis_hybrid.core.test_execution_policy import create_test_approval_request, ALLOWED_TEST_FILE, ALLOWED_COMMAND
+            from jarvis_hybrid.core.test_approval_service import issue_execution_ticket, review_registered_test
+            from jarvis_hybrid.services.windows_test_sandbox import WindowsTestSandbox
+            if self.gate.stopped.is_set():
+                raise PermissionError('Emergency Stop activ.')
+            store = TestApprovalStore(self.db)
+            store.initialize()
+            if command == '/tests prepare':
+                request = create_test_approval_request(Path.home() / 'Desktop' / 'OpenCode_Test', ALLOWED_TEST_FILE, ALLOWED_COMMAND)
+                token.check()
+                with self.gate.approval_commit():
+                    if not store.register(request):
+                        raise ValueError('Cerere duplicată.')
+                token.publish({'test_execution': {'status': 'Pending Approval', 'detail': f"ID: {request['request_id']}"}})
+                return json.dumps(request, ensure_ascii=False)
+            if command.startswith('/tests approve '):
+                # Never route model output to this command dispatcher.
+                result = review_registered_test(store, command[len('/tests approve '):].strip(), self.gate, token, confirm)
+                approved_row = store.get(result['request_id'])
+                token.publish({
+                    'test_execution': {
+                        'status': 'Approved',
+                        'detail': f"ID: {result['request_id']} (fără execuție)",
+                        'approved_request': approved_row,
+                    }
+                })
+                return json.dumps(result, ensure_ascii=False) + '\nAprobare înregistrată; execuția rămâne blocată.'
+            req_id = command[len('/tests execute'):].strip()
+            approved = store.get(req_id) if req_id else store.get_latest_valid_approval()
+            if approved is None or approved.get('status') != 'approved':
+                raise PermissionError('Nu există nicio aprobare validă pentru execuție.')
+            exec_store = TestExecutionStore(self.db)
+            exec_store.initialize()
+            ticket = issue_execution_ticket(
+                store,
+                approved,
+                operation_id=f"op-{uuid4().hex[:12]}",
+                gate=self.gate,
+                token=token,
+                caller_source="local_human_workflow",
+            )
+            report = WindowsTestSandbox().execute_approved_test(
+                ticket,
+                gate=self.gate,
+                confirm=confirm,
+                token=token,
+                execution_store=exec_store,
+                caller_source="local_human_workflow",
+            )
+            return json.dumps(report.to_dict(), ensure_ascii=False)
         if command == "/project":
             folder = choose_project()
             if not folder:
@@ -114,6 +195,7 @@ class Controller:
         token = token or CancellationToken()
         request = request or self.request(message)
         self.active_token = token
+        separator = ReasoningSeparator()
 
         def check():
             if not self.request_current(request):
@@ -122,35 +204,54 @@ class Controller:
 
         def emit(event):
             check()
-            token.publish({"request": request, **event})
+            if event.get('channel') == 'content':
+                for channel, text in separator.feed(event['text']):
+                    token.publish({'request': request, 'status': 'Thinking' if channel == 'thinking' else 'Responding',
+                                   'channel': channel, 'text': text})
+            else:
+                token.publish({"request": request, **event})
 
         try:
             check()
             self.gate.authorize(Action("chat.local", request.model))
-            self.db.add_history("user", request.prompt, token, request)
             engine = self.settings.engine
             history = self.db.recent_history(engine.history_messages, request.account, request.conversation)
-            history = bounded_messages(history, engine.history_messages, engine.history_chars)
+            system = self.context.system_message(request.prompt, history)
+            messages = conversation_messages(history, request.prompt, system, engine)
+            self.db.add_history("user", request.prompt, token, request)
             if hasattr(self.model, "stream"):
-                system = self.context.system_message(request.prompt, history[:-1])
-                result = self.model.stream([{"role": "system", "content": system}] + history,
+                result = self.model.stream(messages,
                                            request.model, request.mode, token, emit)
                 response, thinking = result.content, result.thinking
+                for channel, text in separator.finish():
+                    check()
+                    token.publish({'request': request, 'status': 'Responding', 'channel': channel, 'text': text})
             else:
                 # Injected legacy test clients; real OllamaClient always streams.
-                response, thinking = self.model.chat(history), ""
+                response, thinking = self.model.chat(messages[1:]), ""
+            if not final_text(response).strip():
+                from jarvis_hybrid.bridges.ollama import IncompleteResponse
+                raise IncompleteResponse('Modelul nu a furnizat un răspuns final.')
             check()
             self.db.add_history("assistant", response, token, request, thinking)
-            return response
+            return final_text(response)
         finally:
             if self.active_token is token:
                 self.active_token = None
 
     def snapshot(self, token):
         """Read real persisted data on a worker, never during painting."""
+        from jarvis_hybrid.storage.test_approval_store import TestApprovalStore
         token.check()
         project = load_project(self.settings.project_config)
         self.gate.authorize(Action("tasks.read", "local"))
+        approved_test = (
+            TestApprovalStore(self.db).get_latest_valid_approval()
+            if hasattr(self.db, "connect")
+            else None
+        )
         return {"project": str(project) if project else "Niciun proiect selectat",
+                "opencode": dict(self.opencode.state) if self.opencode else None,
+                "approved_test": approved_test,
                 "tasks": self.db.task_list(),
                 "history": self.db.recent_history(100, self.account, self.conversation, metadata=True)}

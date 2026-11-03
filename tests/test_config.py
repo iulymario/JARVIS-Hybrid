@@ -48,3 +48,31 @@ def test_invalid_existing_config_not_overwritten(tmp_path):
     with pytest.raises(ValueError):
         save_project(config, tmp_path)
     assert config.read_text() == "broken"
+
+
+def test_save_project_ignores_stale_tmp_and_cleans_up(tmp_path):
+    config = tmp_path / "jarvis_settings.json"
+    stale_tmp = tmp_path / "jarvis_settings.json.tmp"
+    stale_tmp.write_text("stale-temp-file", encoding="utf-8")
+
+    save_project(config, tmp_path)
+    assert load_project(config) == tmp_path.resolve()
+
+    # Niciun fisier temporar nou nu ramane in director dupa salvare
+    leftovers = [
+        p.name for p in tmp_path.iterdir()
+        if p.name.startswith("jarvis_settings.") and p.name.endswith(".tmp")
+        and p != stale_tmp
+    ]
+    assert leftovers == []
+
+
+def test_save_and_load_reject_reparse_points(tmp_path, monkeypatch):
+    config = tmp_path / "jarvis_settings.json"
+    config.write_text(json.dumps({"project": str(tmp_path)}), encoding="utf-8")
+
+    monkeypatch.setattr("jarvis_hybrid.config.is_link_like", lambda p: True)
+    assert load_project(config) is None
+
+    with pytest.raises(PermissionError, match="reparse point"):
+        save_project(config, tmp_path)

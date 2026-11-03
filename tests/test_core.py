@@ -87,3 +87,41 @@ def test_scan_exclusions(tmp_path):
     (tmp_path / "NODE_MODULES").mkdir()
     (tmp_path / "NODE_MODULES" / "b.js").write_text("ignored")
     assert "Fișiere numărate: 1" in scan_project(tmp_path)
+
+
+def test_resolve_executable_rejects_unknown_and_links(tmp_path, monkeypatch):
+    with pytest.raises(PermissionError, match="neaprobată"):
+        process_runner.resolve_executable("powershell")
+
+    fake_sys = tmp_path / "System32"
+    fake_sys.mkdir()
+    notepad = fake_sys / "notepad.exe"
+    notepad.write_text("binary", encoding="utf-8")
+
+    monkeypatch.setenv("SystemRoot", str(tmp_path))
+    assert process_runner.resolve_executable("notepad") == notepad.resolve()
+
+    monkeypatch.setattr(
+        process_runner,
+        "reject_link_chain",
+        lambda path, message="": (_ for _ in ()).throw(PermissionError("Link refuzat")),
+    )
+    with pytest.raises(FileNotFoundError, match="Executabil indisponibil: notepad"):
+        process_runner.resolve_executable("notepad")
+
+
+def test_scan_project_limits_and_oserror_resilience(tmp_path, monkeypatch):
+    for idx in range(5):
+        (tmp_path / f"f{idx}.py").write_text("x = 1\n", encoding="utf-8")
+
+    report = scan_project(tmp_path, max_files=2)
+    assert "Fișiere numărate: 2 (limită atinsă)" in report
+
+    # Simulam un link / reparse point care trebuie omis fara sa opreasca scanarea
+    monkeypatch.setattr(
+        "jarvis_hybrid.services.projects.is_link_like",
+        lambda p: p.name == "f0.py",
+    )
+    report_skipped = scan_project(tmp_path)
+    assert "Fișiere numărate: 4" in report_skipped
+    assert "Intrări omise (link, reparse point sau inaccesibile): 1" in report_skipped
